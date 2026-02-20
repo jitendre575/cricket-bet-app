@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../api';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
 import { Trophy, Clock, CheckCircle2, XCircle, AlertCircle, ChevronRight } from 'lucide-react';
@@ -15,8 +15,7 @@ const MyBets = () => {
 
     const fetchBets = async () => {
         try {
-            const config = { headers: { Authorization: `Bearer ${user.token}` } };
-            const { data } = await axios.get('http://localhost:5000/api/bets/my-bets', config);
+            const { data } = await API.get('/bets/my-bets');
             setBets(data);
         } catch (error) {
             console.error(error);

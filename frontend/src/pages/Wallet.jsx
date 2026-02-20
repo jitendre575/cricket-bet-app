@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../api';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
 import { Plus, Minus, History, CreditCard, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
@@ -17,8 +17,7 @@ const Wallet = () => {
 
     const fetchTransactions = async () => {
         try {
-            const config = { headers: { Authorization: `Bearer ${user.token}` } };
-            const { data } = await axios.get('http://localhost:5000/api/wallet/transactions', config);
+            const { data } = await API.get('/wallet/transactions');
             setTransactions(data);
         } catch (error) {
             console.error(error);
@@ -30,11 +29,10 @@ const Wallet = () => {
     const handleDeposit = async () => {
         if (!actionAmount || actionAmount <= 0) return toast.error('Enter valid amount');
         try {
-            const config = { headers: { Authorization: `Bearer ${user.token}` } };
-            const { data } = await axios.post('http://localhost:5000/api/wallet/deposit', {
+            const { data } = await API.post('/wallet/deposit', {
                 amount: actionAmount,
                 reference: 'DEMO-' + Date.now()
-            }, config);
+            });
             toast.success('Money added to wallet!');
             updateWallet(data.walletBalance);
             fetchTransactions();
@@ -47,8 +45,7 @@ const Wallet = () => {
     const handleWithdraw = async () => {
         if (!actionAmount || actionAmount <= 0) return toast.error('Enter valid amount');
         try {
-            const config = { headers: { Authorization: `Bearer ${user.token}` } };
-            const { data } = await axios.post('http://localhost:5000/api/wallet/withdraw', { amount: actionAmount }, config);
+            const { data } = await API.post('/wallet/withdraw', { amount: actionAmount });
             toast.success('Withdrawal request sent!');
             updateWallet(data.walletBalance);
             fetchTransactions();

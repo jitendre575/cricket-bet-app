@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../api';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -29,23 +29,22 @@ const Admin = () => {
 
     const fetchData = async () => {
         setLoading(true);
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
             if (activeTab === 'overview') {
                 const [sRes, mRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/admin/analytics', config),
-                    axios.get('http://localhost:5000/api/matches', config)
+                    API.get('/admin/analytics'),
+                    API.get('/matches')
                 ]);
                 setStats(sRes.data);
                 setMatches(mRes.data);
             } else if (activeTab === 'users') {
-                const res = await axios.get('http://localhost:5000/api/admin/users', config);
+                const res = await API.get('/admin/users');
                 setUsers(res.data);
             } else if (activeTab === 'bets') {
-                const res = await axios.get('http://localhost:5000/api/admin/bets', config);
+                const res = await API.get('/admin/bets');
                 setBets(res.data);
             } else if (activeTab === 'withdrawals') {
-                const res = await axios.get('http://localhost:5000/api/admin/withdrawals', config);
+                const res = await API.get('/admin/withdrawals');
                 setWithdrawals(res.data);
             }
         } catch (error) {
@@ -56,18 +55,16 @@ const Admin = () => {
     };
 
     const handleSync = async () => {
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
-            await axios.post('http://localhost:5000/api/matches/sync', {}, config);
+            await API.post('/matches/sync', {});
             toast.success('Matches synced!');
             fetchData();
         } catch (error) { toast.error('Sync failed'); }
     };
 
     const handleUserStatus = async (userId, status) => {
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
-            await axios.put(`http://localhost:5000/api/admin/users/${userId}/status`, { status }, config);
+            await API.put(`/admin/users/${userId}/status`, { status });
             toast.success(`User ${status}`);
             setUsers(users.map(u => u._id === userId ? { ...u, status } : u));
         } catch (error) { toast.error('Update failed'); }
@@ -75,9 +72,8 @@ const Admin = () => {
 
     const handleUserDelete = async (userId) => {
         if (!window.confirm('Are you sure you want to delete this user?')) return;
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
-            await axios.delete(`http://localhost:5000/api/admin/users/${userId}`, config);
+            await API.delete(`/admin/users/${userId}`);
             toast.success('User deleted');
             setUsers(users.filter(u => u._id !== userId));
         } catch (error) { toast.error('Delete failed'); }
@@ -86,9 +82,8 @@ const Admin = () => {
     const handleWalletAdjust = async () => {
         const { user: targetUser, action, amount } = walletModal;
         if (!amount || amount <= 0) return toast.error('Invalid amount');
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
-            await axios.post(`http://localhost:5000/api/admin/users/${targetUser._id}/wallet`, { amount, action }, config);
+            await API.post(`/admin/users/${targetUser._id}/wallet`, { amount, action });
             toast.success('Wallet updated');
             setUsers(users.map(u => u._id === targetUser._id ? {
                 ...u,
@@ -99,21 +94,19 @@ const Admin = () => {
     };
 
     const handleProcessResult = async (matchId, winner, special) => {
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
-            await axios.post(`http://localhost:5000/api/admin/matches/${matchId}/process`, {
+            await API.post(`/admin/matches/${matchId}/process`, {
                 winnerTeam: winner,
                 specialFeatureWin: special
-            }, config);
+            });
             toast.success('Payouts distributed!');
             fetchData();
         } catch (error) { toast.error('Processing failed'); }
     };
 
     const handleProcessWithdrawal = async (id, status) => {
-        const config = { headers: { Authorization: `Bearer ${user.token}` } };
         try {
-            await axios.post(`http://localhost:5000/api/admin/withdrawals/${id}/approve`, { status }, config);
+            await API.post(`/admin/withdrawals/${id}/approve`, { status });
             toast.success(`Withdrawal ${status}`);
             setWithdrawals(withdrawals.filter(w => w._id !== id));
         } catch (error) { toast.error('Action failed'); }

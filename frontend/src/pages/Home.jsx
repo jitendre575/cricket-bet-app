@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import API from '../api';
 import MatchCard from '../components/MatchCard';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
@@ -23,7 +23,7 @@ const Home = () => {
     const fetchMatches = async () => {
         setLoading(true);
         try {
-            const { data } = await axios.get('http://localhost:5000/api/matches');
+            const { data } = await API.get('/matches');
             setMatches(data);
         } catch (error) {
             console.error(error);
@@ -49,13 +49,12 @@ const Home = () => {
         }
 
         try {
-            const config = { headers: { Authorization: `Bearer ${user.token}` } };
-            await axios.post('http://localhost:5000/api/bets', {
+            await API.post('/bets', {
                 matchId: selectedMatch._id,
                 teamSelected,
                 amount: betAmount,
                 type: betType
-            }, config);
+            });
 
             toast.success('Bet placed successfully!');
             updateWallet(user.walletBalance - betAmount);

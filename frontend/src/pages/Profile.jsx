@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
+import API from '../api';
 import { motion } from 'framer-motion';
 import {
     User, Mail, Wallet, History,
@@ -19,8 +19,7 @@ const Profile = () => {
 
     const fetchUserStats = async () => {
         try {
-            const config = { headers: { Authorization: `Bearer ${user.token}` } };
-            const { data } = await axios.get('http://localhost:5000/api/bets/my-bets', config);
+            const { data } = await API.get('/bets/my-bets');
             const wins = data.filter(b => b.status === 'win').length;
             const totalWinnings = data.filter(b => b.status === 'win').reduce((acc, b) => acc + b.potentialReturn, 0);
             setStats({ totalBets: data.length, wins, totalWinnings });
